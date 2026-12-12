@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+frontend/dist/
+
+# Environment variables
+.env
+backend/.env
+
+# SQLite runtime files
+*.db
+*.db-wal
+*.db-shm
+backend/data/*.db*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+# Backend dependencies
+backend/node_modules/
+
+# Private keys and certificates
+*.pem
+*.key
+
+# Local logs
+*.log

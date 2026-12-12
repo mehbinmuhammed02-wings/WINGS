@@ -1,0 +1,16 @@
+{
+  "name": "p2p-solar-trading-backend",
+  "version": "1.0.0",
+  "description": "Backend API and SQLite database for the Peer-to-Peer Solar Energy Trading System",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,273 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-midnight-graphite: #101820;
+    --color-deep-navy: #142536;
+    --color-slate-blue: #263b4d;
+    --color-electric-teal: #29c7b7;
+    --color-soft-cyan: #83e5de;
+    --color-solar-amber: #f4b942;
+    --color-warm-white: #f2f4f1;
+    --color-muted-grey: #aab7c2;
+  }
+
+  html {
+    background-color: #101820;
+    color: #f2f4f1;
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #101820;
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+}
+
+/* Native cursor always remains visible across all elements */
+
+/* Translucent navy-slate surface with restrained top highlight */
+.surface-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(20, 37, 54, 0.72) 0%,
+    rgba(16, 24, 32, 0.86) 58%,
+    rgba(38, 59, 77, 0.45) 100%
+  );
+  border: 1px solid rgba(170, 183, 194, 0.18);
+  box-shadow:
+    0 24px 55px -24px rgba(8, 12, 18, 0.8),
+    inset 0 1px 0 rgba(131, 229, 222, 0.14);
+  backdrop-filter: blur(14px) saturate(118%);
+}
+
+/* Brushed metallic graphite-navy surface for hardware bars and telemetry */
+.surface-metal {
+  background: linear-gradient(
+    125deg,
+    rgba(38, 59, 77, 0.78) 0%,
+    rgba(20, 37, 54, 0.9) 50%,
+    rgba(16, 24, 32, 0.88) 100%
+  );
+  border: 1px solid rgba(170, 183, 194, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 244, 241, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 16px 36px -20px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+/* Fine architectural hairline divider */
+.tech-divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(170, 183, 194, 0.22) 20%,
+    rgba(41, 199, 183, 0.34) 50%,
+    rgba(244, 185, 66, 0.26) 80%,
+    transparent
+  );
+}
+
+/* Restrained traveling light sweep for solar energy gradient typography */
+@keyframes shinySweep {
+  0% {
+    background-position: 155% 50%;
+  }
+  100% {
+    background-position: -55% 50%;
+  }
+}
+
+.shiny-gradient-text {
+  background-image: linear-gradient(
+    108deg,
+    #f4b942 0%,
+    #f2f4f1 34%,
+    #83e5de 64%,
+    #29c7b7 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shinySweep 7.5s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny-gradient-text {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
+
+/* Glare hover reflection surface */
+.glare-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.glare-surface::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    360px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(242, 244, 241, 0.14),
+    rgba(131, 229, 222, 0.08) 32%,
+    rgba(244, 185, 66, 0.04) 55%,
+    transparent 72%
+  );
+}
+
+.glare-surface:hover::after {
+  opacity: 1;
+}
+
+/* Click ripple effect */
+@keyframes rippleBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+.ripple-wave {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(242, 244, 241, 0.52) 0%,
+    rgba(41, 199, 183, 0.24) 50%,
+    transparent 75%
+  );
+  animation: rippleBurst 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Cursor-tracking spotlight border utility */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(41, 199, 183, 0.11),
+    rgba(244, 185, 66, 0.06) 38%,
+    transparent 68%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Precision engineering corner-bracket surface */
+.arch-panel {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(20, 37, 54, 0.78) 0%,
+    rgba(16, 24, 32, 0.9) 100%
+  );
+  border: 1px solid rgba(170, 183, 194, 0.18);
+  box-shadow:
+    0 20px 48px -24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(242, 244, 241, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.arch-panel::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(to right, rgba(244, 185, 66, 0.45) 10px, transparent 10px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(244, 185, 66, 0.45) 10px, transparent 10px) 0 0 / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(41, 199, 183, 0.45) 10px, transparent 10px) 100% 100% / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(41, 199, 183, 0.45) 10px, transparent 10px) 100% 100% / 1px 100% no-repeat;
+  opacity: 0.65;
+  transition: opacity 0.25s ease;
+}
+
+.arch-panel:hover::after {
+  opacity: 1;
+}
+
+/* Crisp tabular ledger container */
+.ledger-sheet {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 37, 54, 0.82) 0%,
+    rgba(16, 24, 32, 0.92) 100%
+  );
+  border: 1px solid rgba(170, 183, 194, 0.18);
+  box-shadow: 0 22px 46px -24px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+/* Architectural chamfered corner clip (45-deg precision cut corners) */
+.chamfer-panel {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(20, 37, 54, 0.8) 0%,
+    rgba(16, 24, 32, 0.92) 100%
+  );
+  border: 1px solid rgba(131, 229, 222, 0.2);
+  clip-path: polygon(
+    16px 0%,
+    100% 0%,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    0% 100%,
+    0% 16px
+  );
+  box-shadow:
+    0 24px 56px -24px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(242, 244, 241, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+/* Octagonal chamfered housing for Duotone Engineering Icons */
+.icon-chamfer {
+  clip-path: polygon(
+    6px 0%,
+    calc(100% - 6px) 0%,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0% calc(100% - 6px),
+    0% 6px
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
