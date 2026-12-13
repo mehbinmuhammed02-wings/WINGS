@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import db from '../db/database.js';
+import {
+  clearTransactions,
+  createTransaction,
+  findRecentDuplicateTransaction,
+  listTransactions,
+} from '../db/database.js';
 
 const router = Router();
 const VALID_HOUSES = new Set(['House A', 'House B', 'House C']);
@@ -17,17 +22,10 @@ function normalizeHouseName(value) {
 }
 
 // List stored peer-to-peer solar transactions (newest first)
-router.get('/transactions', (req, res) => {
+router.get('/transactions', async (req, res) => {
   try {
     const limit = Math.min(Math.max(Number(req.query.limit) || 40, 1), 100);
-    const rows = db
-      .prepare(
-        `SELECT id, seller_house, buyer_house, energy_kwh, price_per_kwh, total_cost, status, created_at
-         FROM transactions
-         ORDER BY id DESC
-         LIMIT ?`
-      )
-      .all(limit);
+    const rows = await listTransactions(limit);
 
     res.json({
       status: 'ok',
@@ -39,8 +37,8 @@ router.get('/transactions', (req, res) => {
   }
 });
 
-// Persist a validated peer-to-peer energy transaction to SQLite
-router.post('/transactions', (req, res) => {
+// Persist a validated peer-to-peer energy transaction
+router.post('/transactions', async (req, res) => {
   try {
     const { seller_house, buyer_house, energy_kwh, price_per_kwh, status } = req.body || {};
 
@@ -84,14 +82,7 @@ router.post('/transactions', (req, res) => {
     const txStatus = VALID_STATUSES.has(cleanStatus) ? cleanStatus : 'COMPLETED';
 
     // Guard against accidental duplicate double-click submissions within 1 second
-    const recentDup = db
-      .prepare(
-        `SELECT id FROM transactions
-         WHERE seller_house = ? AND buyer_house = ? AND energy_kwh = ? AND price_per_kwh = ?
-           AND created_at >= datetime('now', '-1 seconds')
-         LIMIT 1`
-      )
-      .get(seller, buyer, kwh, rate);
+    const recentDup = await findRecentDuplicateTransaction({ seller, buyer, kwh, rate });
 
     if (recentDup) {
       return res.status(409).json({
@@ -100,26 +91,19 @@ router.post('/transactions', (req, res) => {
       });
     }
 
-    const insert = db.prepare(
-      `INSERT INTO transactions (seller_house, buyer_house, energy_kwh, price_per_kwh, total_cost, status)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    );
-    const result = insert.run(seller, buyer, kwh, rate, totalCost, txStatus);
-
-    const created = db
-      .prepare(
-        `SELECT id, seller_house, buyer_house, energy_kwh, price_per_kwh, total_cost, status, created_at
-         FROM transactions
-         WHERE id = ?`
-      )
-      .get(result.lastInsertRowid);
-
-    const totalRow = db.prepare('SELECT COUNT(*) AS count FROM transactions').get();
+    const { transaction, transactionCount } = await createTransaction({
+      seller,
+      buyer,
+      kwh,
+      rate,
+      totalCost,
+      status: txStatus,
+    });
 
     return res.status(201).json({
       status: 'ok',
-      transaction: created,
-      transactionCount: totalRow.count,
+      transaction,
+      transactionCount,
     });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: error.message });
@@ -127,7 +111,7 @@ router.post('/transactions', (req, res) => {
 });
 
 // Deliberate, confirmation-protected route to clear exhibition demo history (never called silently)
-router.delete('/transactions/demo-reset', (req, res) => {
+router.delete('/transactions/demo-reset', async (req, res) => {
   try {
     const confirmToken = req.body?.confirm || req.headers['x-confirm-reset'];
     if (confirmToken !== 'CLEAR_DEMO_LEDGER') {
@@ -137,12 +121,12 @@ router.delete('/transactions/demo-reset', (req, res) => {
       });
     }
 
-    const info = db.prepare('DELETE FROM transactions').run();
+    const { deletedCount, transactionCount } = await clearTransactions();
     return res.json({
       status: 'ok',
-      message: 'Exhibition SQLite transaction ledger cleared intentionally.',
-      deletedCount: Number(info.changes || 0),
-      transactionCount: 0,
+      message: 'Exhibition transaction ledger cleared intentionally.',
+      deletedCount,
+      transactionCount,
     });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: error.message });

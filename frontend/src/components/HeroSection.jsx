@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDownRight, Database, Play, Server, WifiOff } from 'lucide-react';
 import Fig01PrototypeShowcase from './fig01/Fig01PrototypeShowcase';
+import { IS_REMOTE_API } from '../services/api';
 import { MagneticButton, TechTooltip } from './MotionPrimitives';
 import {
   BlurFocusText,
@@ -162,11 +163,18 @@ export default function HeroSection({
             {!loading && !connected && (
               <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-solarAmber/40 bg-deepNavy/85 p-3.5 text-xs text-solarAmber backdrop-blur-md">
                 <WifiOff className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.65} />
-                <span>
-                  Backend server unreachable ({error || 'port 5000'}). Run{' '}
-                  <code className="font-mono text-warmWhite">npm.cmd run dev</code> inside{' '}
-                  <code className="font-mono text-warmWhite">backend/</code> to connect SQLite.
-                </span>
+                {IS_REMOTE_API ? (
+                  <span>
+                    Backend API unreachable ({error || 'connecting'}). Deployed Render services may
+                    take 30–50s to wake on first request — local simulation remains active.
+                  </span>
+                ) : (
+                  <span>
+                    Backend server unreachable ({error || 'port 5000'}). Run{' '}
+                    <code className="font-mono text-warmWhite">npm.cmd run dev</code> inside{' '}
+                    <code className="font-mono text-warmWhite">backend/</code> to connect SQLite.
+                  </span>
+                )}
               </div>
             )}
 

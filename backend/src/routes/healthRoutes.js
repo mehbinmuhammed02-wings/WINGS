@@ -3,14 +3,14 @@ import { getDatabaseStatus } from '../db/database.js';
 
 const router = Router();
 
-// Health check endpoint to verify Express and SQLite are working together
-router.get('/health', (_req, res) => {
+// Health check endpoint to verify Express and PostgreSQL connectivity
+router.get('/health', async (_req, res) => {
   try {
-    const database = getDatabaseStatus();
+    const database = await getDatabaseStatus();
     res.json({
       status: 'ok',
       service: 'Peer-to-Peer Solar Energy Trading System API',
-      stage: 'WINGS Microgrid & SQLite Settlement API',
+      stage: 'WINGS Microgrid & PostgreSQL Settlement API',
       timestamp: new Date().toISOString(),
       database,
     });

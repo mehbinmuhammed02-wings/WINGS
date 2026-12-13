@@ -1,4 +1,28 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+/**
+ * Resolves the WINGS Express API base URL cleanly across local development and Vercel production:
+ * - Local dev (`npm run dev`): uses VITE_API_BASE_URL if set, otherwise Vite's `/api` proxy -> http://localhost:5000/api
+ * - Production (`vite build` / Vercel): uses VITE_API_BASE_URL (normalized to include `/api`, no trailing slash),
+ *   with fallback to the deployed Render backend when VITE_API_BASE_URL is omitted.
+ */
+function resolveApiBase() {
+  const raw = String(import.meta.env.VITE_API_BASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+
+  if (raw) {
+    if (/^https?:\/\//i.test(raw) && !raw.endsWith('/api')) {
+      return `${raw}/api`;
+    }
+    return raw;
+  }
+
+  return import.meta.env.PROD
+    ? 'https://wings-59sf.onrender.com/api'
+    : '/api';
+}
+
+export const API_BASE = resolveApiBase();
+export const IS_REMOTE_API = /^https?:\/\/(?!localhost|127\.0\.0\.1)/i.test(API_BASE);
 
 async function parseJsonSafe(response) {
   const text = await response.text();
@@ -11,7 +35,7 @@ async function parseJsonSafe(response) {
 }
 
 /**
- * Fetches backend API and SQLite connection health through Vite's /api proxy.
+ * Fetches backend API and SQLite connection health.
  */
 export async function fetchSystemHealth() {
   const response = await fetch(`${API_BASE}/health`);
